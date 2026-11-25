@@ -1,6 +1,7 @@
 ﻿using CommonFunctions;
 using System;
 using System.Linq;
+using Microsoft.EntityFrameworkCore;
 
 namespace LINQ
 {
@@ -99,11 +100,14 @@ namespace LINQ
                     break;
                 case FunctionsSubsection.Sort:
                     {
-                        /*var queryOrdered = from animal in LINQDataSet.animals
-                                           orderby animal.NumberOfLegs, animal.Species
-                                           select animal;*/
+                        /*
+                        var queryOrdered = from animal in LINQDataSet.animals
+                                           orderby animal.NumberOfLegs , animal.Species
+                                           select animal;
+                        */
+
                         var queryOrdered = LINQDataSet.animals
-                                                .OrderByDescending(animal => animal.NumberOfLegs)
+                                                .OrderBy(animal => animal.NumberOfLegs)
                                                 .ThenBy(animal => animal.Species) // Za ureditev znotraj ureditve uporabimo ThenBy ali ThenByDescending
                                                 .Select(animal => new { animal.Species, animal.HasTail });
 
@@ -152,7 +156,7 @@ namespace LINQ
                                                 .Select(animal => animal)
                                                 .Skip(1)  // Preskoči prvih k (v našem primeru 1) zapisov
                                                 .Take(1);  // Vzemi k (v našem primeru 1)  zapisov
-
+                        
                         // Metodi Take in Skip sta lahko uporabni npr. pri implementaciji listanja po zapisih (paginaciji)
                     }
                     break;
@@ -185,6 +189,7 @@ namespace LINQ
                         var querySelectMany = selectingMany
                                                 .Where(animalID => LINQDataSet.animals.Find(x => x.ID == animalID)?.NumberOfLegs == 4)
                                                 .Select(animalID => LINQDataSet.animals.Find(x => x.ID == animalID).Species);
+
                         Console.WriteLine($"\nŽivali na vseh celinah, ki imajo štiri noge, so: ");
                         querySelectMany.ReadEnumerable();
 
@@ -241,7 +246,7 @@ namespace LINQ
                         // Poiščimo vsoto nog vseh živali:
                         var queryAggNumLegs = LINQDataSet.animals
                                             .Aggregate<Animal, int, int>( // Tip elementa seznama, tip iskane vrednosti, tip rezultata
-                                                seed: default(int), // Določitev začetne vrednosti iskane instance
+                                                seed: 0, // Določitev začetne vrednosti iskane instance
                                                             // Prehod po vseh instancah z upoštevanjem pogoja
                                                 (totalNumLegs, currentAnimal) => totalNumLegs + currentAnimal.NumberOfLegs,
                                                 totalNumLegs => totalNumLegs // Rezultat
