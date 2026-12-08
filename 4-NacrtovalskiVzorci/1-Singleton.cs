@@ -13,13 +13,18 @@ namespace DesignPatterns
             //Singleton single = new Singleton();
 
             // Pokličimo funkcijo enkrat
-            
+
             Singleton single1 = Singleton.GetInstance();
             Console.WriteLine($"Naključni ID prve instance je: {single1.RandomID}");
 
             // In ponovno
             Singleton single2 = Singleton.GetInstance();
             Console.WriteLine($"Naključni ID druge instance je: {single2.RandomID}");
+
+            if (object.ReferenceEquals(single1, single2))
+            {
+                Console.WriteLine("Yes!");
+            }
         }
 
         public static void CreateLog1()
@@ -114,7 +119,6 @@ namespace DesignPatterns
      * 
      * Nekaj primerov uporabe:
      * - Razred za kontroliranje dnevniških (log) zapisov v datoteko
-     * - Povezava na podatkovno bazo
      * - Pomnenje "fiksnih" vrednosti iz podatkovne baze, ki se ob izvajanju programa ne spreminjajo ("Caching") 
      */
 
