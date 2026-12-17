@@ -57,7 +57,7 @@ namespace DesignPatterns.DependencyInjectionExamples
             RegistrationService registration = new RegistrationService(notifier);
 
             registration.Register("Ana Novak");
-            // Pričakovano: Prijavljen: Ana Novak
+            // Prijavljen: Ana Novak
 
             // 2. Preverjanje delovanja: obvestilo shranimo, da lahko preverimo njegovo vsebino.
             // Konkreten tip MemoryNotifier tukaj potrebujemo za dostop do lastnosti LastMessage.

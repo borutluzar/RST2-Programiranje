@@ -1,8 +1,6 @@
 ﻿using CommonFunctions;
 using DesignPatterns.StrategyPart3;
 using System.Numerics;
-using System.Reflection;
-using static System.Collections.Specialized.BitVector32;
 
 namespace Generics
 {
@@ -137,17 +135,17 @@ namespace Generics
     /// in instanci določimo tip šele takrat,
     /// ko jo kreiramo.
     /// </summary>
-    public class Article<T, U, V> : IUnique<T>
+    public class Article<TId, TKey, TValue> : IUnique<TId>
     {
-        public Article(T articleID, U key, V value)
+        public Article(TId articleID, TKey key, TValue value)
         {
             ID = articleID;
             KeyValue = (key, value);
         }
 
-        public T ID { get; set; }
+        public TId ID { get; set; }
 
-        public (U Key, V Value) KeyValue { get; set; }
+        public (TKey Key, TValue Value) KeyValue { get; set; }
 
         public override string ToString()
         {
@@ -173,9 +171,9 @@ namespace Generics
             Score first = new(10), second = new(20);
             Console.WriteLine(Maximum(first, second).Value); // 20
             Console.WriteLine(first.CompareTo(second) < 0); // True
-            
+
             // Console.WriteLine(first > second); // IComparable<T> zagotavlja CompareTo, ne operatorja >.
-            
+
             // Rezultat CompareTo je negativen, nič ali pozitiven; ni nujno natanko -1 ali 1.
             Console.WriteLine(MaximumByOperator(10, 20)); // 20; druga omejitev dejansko zagotovi operator >.
         }
@@ -188,7 +186,7 @@ namespace Generics
         {
             return first > second ? first : second;
         }
-        
+
         private readonly struct Score(int value) : IComparable<Score>
         {
             public int Value { get; } = value;
@@ -199,32 +197,51 @@ namespace Generics
         {
             Console.WriteLine(Describe<Product>()); // Izdelek; različica 1
             Console.WriteLine(Describe<Service>()); // Storitev; različica 2
+
+            ITypeInfo.Description();
+
+            //Console.WriteLine(ITypeInfo.Name); // Abstraktnega statičnega člana ne kličemo neposredno na vmesniku.
+            Console.WriteLine(Product.Name);
             
-            // Console.WriteLine(ITypeInfo.Name); // Abstraktnega statičnega člana ne kličemo neposredno na vmesniku.
+            // Console.WriteLine(Product.Version); ????
             // static interface ITypeInfo { }      // Vmesnik sam nima določila static.
             // Član pripada tipu; generična omejitev omogoči izbiro implementacije prek T.
         }
-        private interface ITypeInfo
+        public interface ITypeInfo
         {
+            public static void Description()
+            {
+                Console.WriteLine("Primer implementacije statične funkcije v vmesniku.");
+            }
             static abstract string Name { get; }
-            static virtual int Version => 1;
+            static virtual int Version
+            {
+                get
+                {
+                    return 1;
+                }
+            }
         }
-        
-        private sealed class Product : ITypeInfo { public static string Name => "Izdelek"; }
+
+        private sealed class Product : ITypeInfo 
+        { 
+            public static string Name => "Izdelek";
+        }
         private sealed class Service : ITypeInfo
         {
             public static string Name => "Storitev";
             public static int Version => 2;
         }
         private static string Describe<T>() where T : ITypeInfo => $"{T.Name}; različica {T.Version}";
-                
+
         public static void GenericMath()
         {
             Console.WriteLine(Sum<int>(new[] { 1, 2, 3 })); // 6
             Console.WriteLine(Sum<decimal>(new[] { 1.5m, 2.5m })); // 4,0
             Console.WriteLine(Sum<int>(Array.Empty<int>())); // 0
-            
-            // INumber<T> združi pogodbe za številčne operacije. Zero je identiteta za seštevanje,
+
+            // INumber<T> združi pogodbe za številčne operacije.
+            // Zero je enota za seštevanje,
             // ne domnevamo, da je default(T) prava ničla vsakega uporabniškega številčnega tipa.
             // Koda ne potrebuje dynamic, refleksije ali pretvarjanja vsega v double.
             Expect<OverflowException>(() => Sum<int>(new[] { int.MaxValue, 1 }));
@@ -233,7 +250,21 @@ namespace Generics
         private static T Sum<T>(IEnumerable<T> values) where T : INumber<T>
         {
             T result = T.Zero;
+            foreach (T value in values)
+            {
+                result = checked(result + value);
+            }
+            return result;
+        }
+
+        public static T Test<T, U>(IEnumerable<T> values)
+            where T : INumber<T>
+            where U : class, IEquatable<T>, new()
+        {
+            T result = T.Zero;
             foreach (T value in values) result = checked(result + value);
+
+            U instance = new U();
             return result;
         }
 
