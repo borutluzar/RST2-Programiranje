@@ -1,6 +1,8 @@
 ﻿using CommonFunctions;
 using DesignPatterns.StrategyPart3;
 using System.Numerics;
+using System.Reflection;
+using static System.Collections.Specialized.BitVector32;
 
 namespace Generics
 {
@@ -9,7 +11,10 @@ namespace Generics
         Basics = 1,
         GenericClass = 2,
         GenericFunction = 3,
-        GenericExample = 4
+        GenericExample = 4,
+        Comparison = 5,
+        StaticInterfaceMembers = 6,
+        GenericMath = 7
     }
 
     /// <summary>
@@ -56,8 +61,8 @@ namespace Generics
                         // Že ves čas na primer uporabljamo funkcijo
                         // ChooseSection iz razreda InterfaceFunctions
                         // Več primerov v Arh, Q40
-                        var choice = InterfaceFunctions.ChooseSection<GenericsSection>();                        
-                        
+                        var choice = InterfaceFunctions.ChooseSection<GenericsSection>();
+
                         // Ali pa razširitveno funkcijo WriteCollection
                         List<string> lstArticles = new List<string>() { "A", "B", "#", "D" };
                         var msg = lstArticles.WriteCollection();
@@ -68,9 +73,23 @@ namespace Generics
                     {
                         ForeignSpeaker<SpeakForeignLanguageSoSo> negovorec = new ForeignSpeaker<SpeakForeignLanguageSoSo>();
                         negovorec.SpeakForeignGenericly();
-
-                        break;
                     }
+                    break;
+                case GenericsSection.Comparison:
+                    {
+                        GenericExamples.Comparison();
+                    }
+                    break;
+                case GenericsSection.StaticInterfaceMembers:
+                    {
+                        GenericExamples.StaticInterfaceMembers();
+                    }
+                    break;
+                case GenericsSection.GenericMath:
+                    {
+                        GenericExamples.GenericMath();
+                    }
+                    break;
             }
 
             Console.WriteLine();
@@ -143,6 +162,90 @@ namespace Generics
         {
             T objSpeaker = new T();
             objSpeaker.SpeakForeignLanguage("francoščina");
+        }
+    }
+
+    public class GenericExamples
+    {
+
+        public static void Comparison()
+        {
+            Score first = new(10), second = new(20);
+            Console.WriteLine(Maximum(first, second).Value); // 20
+            Console.WriteLine(first.CompareTo(second) < 0); // True
+            
+            // Console.WriteLine(first > second); // IComparable<T> zagotavlja CompareTo, ne operatorja >.
+            
+            // Rezultat CompareTo je negativen, nič ali pozitiven; ni nujno natanko -1 ali 1.
+            Console.WriteLine(MaximumByOperator(10, 20)); // 20; druga omejitev dejansko zagotovi operator >.
+        }
+        private static T Maximum<T>(T first, T second) where T : IComparable<T>
+        {
+            return first.CompareTo(second) >= 0 ? first : second;
+        }
+
+        private static T MaximumByOperator<T>(T first, T second) where T : IComparisonOperators<T, T, bool>
+        {
+            return first > second ? first : second;
+        }
+        
+        private readonly struct Score(int value) : IComparable<Score>
+        {
+            public int Value { get; } = value;
+            public int CompareTo(Score other) => Value.CompareTo(other.Value);
+        }
+
+        public static void StaticInterfaceMembers()
+        {
+            Console.WriteLine(Describe<Product>()); // Izdelek; različica 1
+            Console.WriteLine(Describe<Service>()); // Storitev; različica 2
+            
+            // Console.WriteLine(ITypeInfo.Name); // Abstraktnega statičnega člana ne kličemo neposredno na vmesniku.
+            // static interface ITypeInfo { }      // Vmesnik sam nima določila static.
+            // Član pripada tipu; generična omejitev omogoči izbiro implementacije prek T.
+        }
+        private interface ITypeInfo
+        {
+            static abstract string Name { get; }
+            static virtual int Version => 1;
+        }
+        
+        private sealed class Product : ITypeInfo { public static string Name => "Izdelek"; }
+        private sealed class Service : ITypeInfo
+        {
+            public static string Name => "Storitev";
+            public static int Version => 2;
+        }
+        private static string Describe<T>() where T : ITypeInfo => $"{T.Name}; različica {T.Version}";
+                
+        public static void GenericMath()
+        {
+            Console.WriteLine(Sum<int>(new[] { 1, 2, 3 })); // 6
+            Console.WriteLine(Sum<decimal>(new[] { 1.5m, 2.5m })); // 4,0
+            Console.WriteLine(Sum<int>(Array.Empty<int>())); // 0
+            
+            // INumber<T> združi pogodbe za številčne operacije. Zero je identiteta za seštevanje,
+            // ne domnevamo, da je default(T) prava ničla vsakega uporabniškega številčnega tipa.
+            // Koda ne potrebuje dynamic, refleksije ali pretvarjanja vsega v double.
+            Expect<OverflowException>(() => Sum<int>(new[] { int.MaxValue, 1 }));
+        }
+
+        private static T Sum<T>(IEnumerable<T> values) where T : INumber<T>
+        {
+            T result = T.Zero;
+            foreach (T value in values) result = checked(result + value);
+            return result;
+        }
+
+        public static void Expect<TException>(Action action) where TException : Exception
+        {
+            try { action(); }
+            catch (TException)
+            {
+                Console.WriteLine($"Pričakovana izjema: {typeof(TException).Name}.");
+                return;
+            }
+            throw new InvalidOperationException($"Pričakovali smo {typeof(TException).Name}.");
         }
     }
 }
