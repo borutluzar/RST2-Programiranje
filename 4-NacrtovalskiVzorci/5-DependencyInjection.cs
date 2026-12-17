@@ -117,7 +117,6 @@ namespace DesignPatterns.DependencyInjectionExamples
         /// </summary>
         public static void ShowLifetimes()
         {
-            // Pred vsakim primerom napovejmo: ali dobimo isti objekt in kateri vrednosti se izpišeta?
             // Vsak klic spodaj zgradi nov vsebnik, zato primeri ne prenašajo stanja drug v drugega.
             ShowLifetime(ServiceLifetime.Transient);
             ShowLifetime(ServiceLifetime.Scoped);
@@ -188,7 +187,7 @@ namespace DesignPatterns.DependencyInjectionExamples
         }
 
         /// <summary>
-        /// Prikažemo dve pogosti napaki pri sestavljanju storitev in razložimo njun vzrok.
+        /// Dve pogosti napaki pri sestavljanju storitev
         /// </summary>
         public static void ShowErrors()
         {
