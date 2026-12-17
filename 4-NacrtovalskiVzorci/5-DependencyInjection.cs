@@ -80,14 +80,12 @@ namespace DesignPatterns.DependencyInjectionExamples
         /// </summary>
         public static void ShowContainer()
         {
-            // Paket Microsoft.Extensions.DependencyInjection je dodan v datoteki projekta.
-            // ServiceCollection hrani pravila (registracije), ne že sestavljenega programa.
             ServiceCollection services = new ServiceCollection();
 
             // Prvi tipski argument je tip storitve, drugi pa razred njene implementacije.
             services.AddTransient<INotifier, ConsoleNotifier>();
 
-            // Za prikaz zamenjave ZGORNJO registracijo nadomestimo z naslednjo:
+            // Registracijo nadomestimo z naslednjo:
             // services.AddTransient<INotifier, MemoryNotifier>();
             // Register bo tedaj obvestilo shranil v MemoryNotifier in ga ne bo izpisal.
             // Zaradi Transient bi novo pridobivanje INotifier ustvarilo DRUG obveščevalnik;
