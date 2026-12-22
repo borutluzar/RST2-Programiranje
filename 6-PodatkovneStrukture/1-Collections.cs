@@ -17,7 +17,7 @@ namespace PodatkovneStrukture
         public static void MethodsOfICollection(StructuresSections section)
         {
             // Definirajmo zbirko 
-            ICollection<string> zbirka = new SortedSet<string>() { "Borut", "Blaž", "Luka", "Jernej", "Dejan", "Denis", "Tilen", "Jernej", "Jakob", "Samo" };
+            ICollection<string> zbirka = new List<string>() { "Borut", "Blaž", "Luka", "Jernej", "Dejan", "Denis", "Tilen", "Jernej", "Jakob", "Samo" };
             Console.WriteLine($"{zbirka.WriteCollection()}\n");
 
             switch (section)
@@ -63,7 +63,7 @@ namespace PodatkovneStrukture
 
                         // Definirajmo si novo množico
                         ISet<string> mnozica2 = new HashSet<string>() { "Luka", "Jernej", "Dejan", "Denis", "Tilen", "Jernej", "Jakob", "Samo" };
-
+                        
                         // Preštejmo elemente - eden manjka!
                         Console.WriteLine($"Število elementov v množici: {mnozica2.Count}");
                         

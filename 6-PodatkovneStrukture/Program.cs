@@ -38,7 +38,7 @@ namespace PodatkovneStrukture
                         int upperBound = 10_000_000;
                         int numAdditional = 10_000;
 
-                        List<int> lstNumbers = new(10 * countNum);
+                        List<int> lstNumbers =  new(10 * countNum);
                         HashSet<int> hshNumbers = new(10 * countNum);
                         SortedSet<int> srtNumbers = new();
 
